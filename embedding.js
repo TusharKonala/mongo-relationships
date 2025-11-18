@@ -17,17 +17,14 @@ const Course = mongoose.model(
   "Course",
   new mongoose.Schema({
     name: String,
-    author: {
-      type: authorSchema,
-      required: true,
-    },
+    authors: [authorSchema],
   })
 );
 
-async function createCourse(name, author) {
+async function createCourse(name, authors) {
   const course = new Course({
     name,
-    author,
+    authors,
   });
 
   const result = await course.save();
@@ -53,5 +50,22 @@ async function updateAuthor(courseId) {
   );
 }
 
-// createCourse("Node Course", new Author({ name: "Mosh" }));
-updateAuthor("691c2c6254964dca365f3347");
+async function addAuthor(courseId, author) {
+  const course = await Course.findById(courseId);
+  course.authors.push(author);
+  course.save();
+}
+
+async function removeAuthor(courseId, authorId) {
+  const course = await Course.findById(courseId);
+  const author = course.authors.id(authorId);
+  author.deleteOne();
+  course.save();
+}
+
+// createCourse("Node Course", [
+//   new Author({ name: "Mosh" }),
+//   new Author({ name: "John" }),
+// ]);
+
+removeAuthor("691c46269303a3ac2d64b91d", "691c470f0175f3ab9fdd3a64");
